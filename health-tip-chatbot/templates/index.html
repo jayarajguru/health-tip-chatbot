@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tip Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-tag {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .user-bubble {
+            background: #007bff;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #007bff;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        .stop-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .website-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .quick-actions {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quick-btn {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quick-btn:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 18px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            max-width: 70%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        .voice-status {
+            text-align: center;
+            padding: 15px;
+            color: #ff6b6b;
+            font-weight: 600;
+            display: none;
+            background: #fff5f5;
+            border-bottom: 1px solid #ffE0E0;
+        }
+
+        .listening-instruction {
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            color: #ff6b6b;
+            font-weight: 600;
+            background: #fff5f5;
+            border-bottom: 1px solid #ffE0E0;
+            display: none;
+        }
+
+        .listening-instruction.show {
+            display: block;
+        }
+
+        .website-buttons {
+            padding: 15px 20px;
+            background: #f0f8ff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .website-btn-small {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s;
+        }
+
+        .website-btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .speech-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .interrupt-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .interrupt-btn:hover {
+            background: linear-gradient(135deg, #ff5252 0%, #e74c3c 100%);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Health Tip Chatbot</h1>
+            <p>Your AI-powered health assistant with voice support</p>
+            <div class="features">
+                <span class="feature-tag">🎤 Voice Input</span>
+                <span class="feature-tag">🔊 Voice Output</span>
+                <span class="feature-tag">🌐 Web Search</span>
+                <span class="feature-tag">💊 Health Tips</span>
+                <span class="feature-tag">🏥 Trusted Sources</span>
+            </div>
+        </div>
+
+        <div class="website-buttons">
+            <button class="website-btn-small" onclick="openWebsite('who')">🌐 WHO</button>
+            <button class="website-btn-small" onclick="openWebsite('cdc')">🏥 CDC</button>
+            <button class="website-btn-small" onclick="openWebsite('mayo clinic')">🔬 Mayo Clinic</button>
+            <button class="website-btn-small" onclick="openWebsite('webmd')">💊 WebMD</button>
+            <button class="website-btn-small" onclick="openWebsite('healthline')">📚 Healthline</button>
+            <button class="website-btn-small" onclick="openWebsite('nih')">🏛️ NIH</button>
+        </div>
+
+        <div class="speech-controls" id="speechControls" style="display: none;">
+            <button class="control-btn interrupt-btn" onclick="stopAllSpeech()">⏹️ Stop Chatbot Speaking</button>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="sendQuickMessage('Hello')">👋 Hello</button>
+            <button class="quick-btn" onclick="sendQuickMessage('I have a headache')">🤕 Headache</button>
+            <button class="quick-btn" onclick="sendQuickMessage('I have a cold')">😷 Cold</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Fever treatment')">🌡️ Fever</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Cough remedies')">🤧 Cough</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Emergency advice')">🚨 Emergency</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Open WHO website')">🌐 Open WHO</button>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot-message">
+                <div class="message-bubble bot-bubble">
+                    👋 **Hello! I'm your Health Tip Chatbot** 
+
+I can help you with:
+• 🎤 **Voice conversations** - Click voice button and speak immediately!
+• 🔍 **Health information** from WHO, CDC, Mayo Clinic
+• 💡 **Quick health tips** for common issues
+• 🌐 **Official websites** - Say 'open WHO' etc.
+• 🏥 **Trusted medical sources**
+
+**Important:**
+• Click ⏹️ **Stop Chatbot Speaking** to interrupt the chatbot
+• Then click 🎤 **Voice** to ask your new question
+• The chatbot will stop speaking and listen to you immediately
+                </div>
+            </div>
+        </div>
+
+        <div class="listening-instruction" id="listeningInstruction">
+            🎤 I'm listening... Speak now! Say something like "I have a headache" or "Open WHO website"
+        </div>
+
+        <div class="voice-status" id="voiceStatus">
+            🎤 Processing your voice... 
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" class="input-field" id="messageInput" placeholder="Type your health question or click voice button to speak..." onkeypress="handleKeyPress(event)">
+            <button class="btn voice-btn" id="voiceButton" onclick="toggleVoiceRecognition()">🎤 Voice</button>
+            <button class="btn website-btn" onclick="showWebsiteMenu()">🌐 Websites</button>
+            <button class="btn" onclick="sendMessage()">📤 Send</button>
+        </div>
+
+        <div class="status">
+            💡 Tip: Click ⏹️ Stop Chatbot Speaking to interrupt, then 🎤 Voice to ask new question immediately!
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceButton = document.getElementById('voiceButton');
+        const listeningInstruction = document.getElementById('listeningInstruction');
+        const speechControls = document.getElementById('speechControls');
+        
+        let isListening = false;
+        let recognition = null;
+        let isChatbotSpeaking = false;
+
+        // Show speech controls when chatbot starts speaking
+        function showSpeechControls() {
+            speechControls.style.display = 'flex';
+            isChatbotSpeaking = true;
+        }
+
+        // Hide speech controls when chatbot stops speaking
+        function hideSpeechControls() {
+            speechControls.style.display = 'none';
+            isChatbotSpeaking = false;
+        }
+
+        // Stop ALL speech immediately
+        async function stopAllSpeech() {
+            console.log('Stopping all chatbot speech...');
+            
+            try {
+                const response = await fetch('/api/stop_speech', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    addMessage("⏹️ **Chatbot speaking stopped.** I'm ready to listen to your new question.");
+                    hideSpeechControls();
+                }
+            } catch (error) {
+                console.error('Error stopping speech:', error);
+                addMessage("⏹️ Chatbot speaking stopped. I'm ready to listen to your new question.");
+                hideSpeechControls();
+            }
+        }
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = `message-bubble ${isUser ? 'user-bubble' : 'bot-bubble'}`;
+            bubbleDiv.innerHTML = message.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(bubbleDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // If it's a bot message, show speech controls
+            if (!isUser && !message.includes('⏹️')) {
+                showSpeechControls();
+            }
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        async function sendMessage() {
+            // Stop any ongoing speech first
+            if (isChatbotSpeaking) {
+                await stopAllSpeech();
+            }
+
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                if (data.response) {
+                    addMessage(data.response);
+                } else {
+                    addMessage("Sorry, I couldn't process your request. Please try again.");
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage("Error connecting to the server. Please check your connection.");
+                console.error('Error:', error);
+            }
+        }
+
+        async function openWebsite(website) {
+            // Stop any ongoing speech first
+            if (isChatbotSpeaking) {
+                await stopAllSpeech();
+            }
+
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('/api/open_website', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ website: website })
+                });
+
+                const data = await response.json();
+                hideTypingIndicator();
+                
+                if (data.success) {
+                    addMessage(data.message);
+                } else {
+                    addMessage(`❌ ${data.message}`);
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage("Error opening website. Please try again.");
+                console.error('Error:', error);
+            }
+        }
+
+        function showWebsiteMenu() {
+            // Stop any ongoing speech first
+            if (isChatbotSpeaking) {
+                stopAllSpeech();
+            }
+
+            const websites = [
+                { name: 'WHO', key: 'who' },
+                { name: 'CDC', key: 'cdc' },
+                { name: 'Mayo Clinic', key: 'mayo clinic' },
+                { name: 'WebMD', key: 'webmd' },
+                { name: 'Healthline', key: 'healthline' },
+                { name: 'NIH', key: 'nih' }
+            ];
+            
+            let menuMessage = "🌐 **Available Health Websites:**\n\n";
+            websites.forEach((site, index) => {
+                menuMessage += `${index + 1}. ${site.name} - Say "open ${site.name}" or click the button above\n`;
+            });
+            
+            menuMessage += "\nClick any website button above to open it instantly!";
+            addMessage(menuMessage);
+        }
+
+        function sendQuickMessage(message) {
+            // Stop any ongoing speech first
+            if (isChatbotSpeaking) {
+                stopAllSpeech();
+            }
+
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Voice Recognition
+        function toggleVoiceRecognition() {
+            if (isListening) {
+                stopVoiceRecognition();
+            } else {
+                startVoiceRecognition();
+            }
+        }
+
+        function startVoiceRecognition() {
+            // Stop any ongoing speech first
+            if (isChatbotSpeaking) {
+                stopAllSpeech();
+            }
+
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Your browser does not support speech recognition. Please use Chrome or Edge.');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            // Start listening immediately
+            isListening = true;
+            voiceButton.classList.add('listening');
+            listeningInstruction.classList.add('show');
+            voiceButton.innerHTML = '🔴 Stop';
+            
+            // Show immediate feedback
+            addMessage("🎤 **Voice activated... I'm listening!**\n\nSpeak now - I'm ready to hear your health question.", false);
+
+            recognition.onstart = function() {
+                console.log('Voice recognition started - listening immediately');
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                console.log('Voice recognized:', transcript);
+                
+                // Stop listening
+                stopVoiceRecognition();
+                
+                // Show processing status
+                voiceStatus.style.display = 'block';
+                listeningInstruction.classList.remove('show');
+                
+                // Add user voice message to chat
+                addMessage(`🎤 ${transcript}`, true);
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Hide voice status after a short delay
+                setTimeout(() => {
+                    voiceStatus.style.display = 'none';
+                }, 2000);
+                
+                // Send voice command to API
+                sendVoiceCommand(transcript);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                stopVoiceRecognition();
+                
+                if (event.error === 'not-allowed') {
+                    addMessage("❌ Microphone access denied. Please allow microphone permissions and try again.");
+                } else if (event.error === 'no-speech') {
+                    addMessage("❌ I didn't hear anything. Please click the voice button again and speak.");
+                } else {
+                    addMessage("❌ Sorry, I couldn't understand your voice. Please try again or type your message.");
+                }
+            };
+
+            recognition.onend = function() {
+                console.log('Voice recognition ended');
+                if (isListening) {
+                    // If still listening but ended unexpectedly, try to restart
+                    setTimeout(() => {
+                        if (isListening && recognition) {
+                            try {
+                                recognition.start();
+                                console.log('Restarting voice recognition');
+                            } catch (e) {
+                                console.error('Failed to restart voice recognition:', e);
+                                stopVoiceRecognition();
+                            }
+                        }
+                    }, 100);
+                }
+            };
+
+            try {
+                recognition.start();
+                console.log('Voice recognition started successfully');
+            } catch (error) {
+                console.error('Failed to start voice recognition:', error);
+                stopVoiceRecognition();
+                addMessage("❌ Failed to start voice recognition. Please try again.");
+            }
+        }
+
+        function stopVoiceRecognition() {
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    console.error('Error stopping recognition:', e);
+                }
+                recognition = null;
+            }
+            isListening = false;
+            voiceButton.classList.remove('listening');
+            listeningInstruction.classList.remove('show');
+            voiceStatus.style.display = 'none';
+            voiceButton.innerHTML = '🎤 Voice';
+        }
+
+        async function sendVoiceCommand(voiceText) {
+            try {
+                const response = await fetch('/api/voice_command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ voice_text: voiceText })
+                });
+
+                const data = await response.json();
+                hideTypingIndicator();
+                
+                if (data.response) {
+                    addMessage(data.response);
+                } else {
+                    addMessage("Sorry, I couldn't process your voice command.");
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage("Error processing voice command. Please try again.");
+                console.error('Error:', error);
+            }
+        }
+
+        // Auto-scroll to bottom when new messages are added
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.addedNodes.length) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            });
+        });
+
+        observer.observe(chatContainer, { childList: true });
+
+        // Focus on input field when page loads
+        messageInput.focus();
+
+        // Stop speech when pressing escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && isChatbotSpeaking) {
+                stopAllSpeech();
+            }
+        });
+    </script>
+</body>
+</html>

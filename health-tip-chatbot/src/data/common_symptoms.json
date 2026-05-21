@@ -1,0 +1,11 @@
+{
+    "headache": "For headaches, try resting in a quiet room, drinking water, and applying a cool compress. Avoid screen time.",
+    "fever": "For fever, rest and drink plenty of fluids. Use fever-reducing medication if needed and consult a doctor if fever persists.",
+    "cold": "For colds, get plenty of rest, stay hydrated, and use over-the-counter cold remedies. Wash hands frequently.",
+    "cough": "For cough, stay hydrated, use cough drops, and consider a humidifier. See a doctor if cough lasts more than a week.",
+    "sore throat": "For sore throat, gargle with warm salt water, drink warm liquids, and use throat lozenges.",
+    "stomach ache": "For stomach aches, try drinking clear fluids, avoiding solid food, and resting. See a doctor if pain is severe.",
+    "allergies": "For allergies, avoid triggers, use antihistamines, and keep windows closed during high pollen days.",
+    "back pain": "For back pain, try gentle stretching, applying heat or ice, and maintaining good posture. Avoid heavy lifting.",
+    "insomnia": "For insomnia, maintain a regular sleep schedule, avoid caffeine before bed, and create a relaxing bedtime routine."
+}
